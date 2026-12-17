@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+body {
+  background-color: #0f172a; /* Equivalent to bg-slate-900 */
+  color: #f8fafc;           /* Equivalent to text-slate-100 */
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

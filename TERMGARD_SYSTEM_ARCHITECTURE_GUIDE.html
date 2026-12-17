@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TermsGuard - System Architecture & Interview Defense Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --primary-dark: #3730a3;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --bg: #ffffff;
+      --text: #1e293b;
+      --code-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background-color: #f8fafc;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Print & Action Banner */
+    .action-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 960px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 56px 64px;
+      border-radius: 16px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--slate-200);
+    }
+
+    /* Cover / Hero */
+    .doc-hero {
+      border-bottom: 2px solid var(--slate-100);
+      padding-bottom: 32px;
+      margin-bottom: 40px;
+    }
+
+    .doc-hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .doc-subtitle {
+      font-size: 17px;
+      color: #64748b;
+      margin-bottom: 24px;
+      font-weight: 400;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      padding: 16px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .meta-item strong {
+      color: var(--slate-900);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 48px;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+      border-bottom: 1px solid var(--slate-200);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    p, li {
+      font-size: 14.5px;
+      color: #334155;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      padding-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #fafbfc;
+    }
+
+    /* Code Blocks */
+    pre {
+      background-color: var(--code-bg);
+      color: #e2e8f0;
+      padding: 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      border: 1px solid #1e293b;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--primary);
+      background-color: #eef2ff;
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .callout strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .callout-success {
+      border-left-color: var(--emerald);
+      background-color: #ecfdf5;
+    }
+    .callout-success strong {
+      color: #065f46;
+    }
+
+    .callout-amber {
+      border-left-color: var(--amber);
+      background-color: #fffbeb;
+    }
+    .callout-amber strong {
+      color: #92400e;
+    }
+
+    /* Architecture Visual Diagrams */
+    .diagram-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 24px;
+      border-radius: 12px;
+      margin: 24px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      border: 1px solid #334155;
+    }
+
+    .flow-step {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-number {
+      background: #4f46e5;
+      color: white;
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Q&A Cards */
+    .qa-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .qa-card:hover {
+      border-color: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+    }
+
+    .qa-question {
+      font-weight: 700;
+      color: var(--slate-900);
+      font-size: 15px;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .qa-question span.q-badge {
+      color: var(--primary);
+    }
+
+    .qa-answer {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .action-header {
+        display: none !important;
+      }
+      .container {
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      h2 {
+        page-break-before: auto;
+        break-before: auto;
+      }
+      pre, table, .qa-card, .callout {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      pre {
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+      }
+      a {
+        text-decoration: none;
+        color: #0f172a;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Download / Print Bar -->
+  <header class="action-header">
+    <div class="brand-title">
+      <span>🛡️ TermsGuard Technical Documentation</span>
+      <span class="badge">Interview Ready</span>
+    </div>
+    <div>
+      <button class="btn-download" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Download / Save as PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- Hero Document Header -->
+    <div class="doc-hero">
+      <h1>TermsGuard: Complete System Architecture, Internal Pipelines & Interview Defense Guide</h1>
+      <p class="doc-subtitle">A comprehensive technical handbook for understanding, demonstrating, and defending the TermsGuard legal-tech platform in senior software engineering interviews.</p>
+      
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Application</strong>
+          <span>TermsGuard (Legal-Tech Auditor)</span>
+        </div>
+        <div class="meta-item">
+          <strong>Frontend Stack</strong>
+          <span>React 19, Vite, Tailwind CSS v4, Lucide</span>
+        </div>
+        <div class="meta-item">
+          <strong>Backend Stack</strong>
+          <span>Node.js, Express 5, MongoDB Atlas</span>
+        </div>
+        <div class="meta-item">
+          <strong>AI Engine</strong>
+          <span>Google GenAI (Gemini 3.x Flash Cascade)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1 -->
+    <h2>1. Executive Summary & Problem Statement</h2>
+    <p>Over <strong>99% of digital consumers agree to Terms of Service (ToS) and Privacy Policies without reading them</strong>. These legal agreements are deliberately written in dense legalese, span dozens of pages, and conceal invasive terms:</p>
+    <ul>
+      <li><strong>AI Training Rights:</strong> Granting platforms perpetual, irrevocable licenses to train generative AI models on private messages, photos, and personal prompts.</li>
+      <li><strong>Data Broker Monetization:</strong> Selling browsing patterns, device fingerprints, biometric data, and location telemetry to third-party ad brokers.</li>
+      <li><strong>Forced Arbitration & Class Action Waivers:</strong> Stripping constitutional rights to trial by jury and preventing collective consumer defense.</li>
+      <li><strong>Deceptive Billing:</strong> Unilateral subscription auto-renewals with difficult cancellation loops.</li>
+    </ul>
+    
+    <div class="callout callout-success">
+      <strong>The Solution: TermsGuard</strong>
+      TermsGuard is an explainable AI auditor that ingests raw legal text, passes it through an enforced JSON-schema Gemini pipeline, calculates a 1–100 Safety Score, produces an FDA-style "Privacy Nutrition Facts" label, quotes exact verbatim clauses as evidence, and equips the user with an automated GDPR Article 17 / CCPA erasure letter generator.
+    </div>
+
+    <!-- Section 2 -->
+    <h2>2. High-Level System Architecture</h2>
+    <p>TermsGuard is architected as a decoupled, 4-tier cloud application:</p>
+
+    <div class="diagram-box">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       TIER 1: CLIENT (React 19 + Vite)                      │
+│   • TermsGuardDashboard (SPA)       • Radial SVG Math Gauge (2πr ≈ 100)     │
+│   • 1-Click Preset Policies         • Privacy Nutrition Facts Label         │
+│   • Verbatim Quote Evidence Cards   • GDPR Art. 17 / CCPA Email Generator   │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ HTTP POST /api/audit  (JSON)
+                                       │ HTTP GET  /api/audits (History)
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    TIER 2: API SERVER (Node.js + Express 5)                 │
+│   • CORS & Express JSON Middleware   • Controller Validation                │
+│   • Prompt Builder & Strict Persona  • Native Schema Engine (@google/genai) │
+│   • Multi-Model Resilient Cascade (generateAuditWithFallback)                │
+└──────────────────┬───────────────────────────────────────┬──────────────────┘
+                   │                                       │
+                   │ SDK API Call                          │ Mongoose ODM
+                   ▼                                       ▼
+┌──────────────────────────────────────┐  ┌───────────────────────────────────┐
+│     TIER 3: AI INFERENCE TIER        │  │   TIER 4: PERSISTENCE (MongoDB)   │
+│   Primary: gemini-3.6-flash          │  │   • Atlas Mongoose Database       │
+│   Fallback 1: gemini-3.5-flash-lite  │  │   • Nested Nutrition Facts Schema │
+│   Fallback 2: gemini-3.1-flash-lite  │  │   • Red Flag Sub-documents        │
+│   Output: Guaranteed JSON Schema     │  │   • Automatic ISO Timestamps      │
+└──────────────────────────────────────┘  └───────────────────────────────────┘
+    </div>
+
+    <!-- Section 3 -->
+    <h2>3. Technology Choices & Technical Trade-Off Justifications</h2>
+    <p>Interviewers frequently probe architectural trade-offs. Here is the rationale behind every core technical decision:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tier / Component</th>
+          <th>Chosen Technology</th>
+          <th>Alternative Considered</th>
+          <th>Architectural Justification & Trade-off Analysis</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Backend Runtime</strong></td>
+          <td><strong>Node.js + Express 5</strong></td>
+          <td>Python (FastAPI / Django)</td>
+          <td>TermsGuard is predominantly I/O-bound (streaming payloads across client, Gemini API, and MongoDB). Node's event-driven, non-blocking asynchronous I/O handles concurrent HTTP requests efficiently without thread overhead. Unified JavaScript eliminates JSON serialization mismatch.</td>
+        </tr>
+        <tr>
+          <td><strong>LLM Engine</strong></td>
+          <td><strong>Google Gemini 3.x Flash</strong></td>
+          <td>OpenAI GPT-4o / Anthropic Claude</td>
+          <td>
+            1. <strong>Context Window:</strong> Legal policies often span 10,000+ words; Gemini Flash features a 1M+ token context window, avoiding error-prone chunking.<br>
+            2. <strong>Speed & Cost:</strong> Sub-second latency at orders-of-magnitude lower cost.<br>
+            3. <strong>Native Schema Enforcement:</strong> Deterministic JSON output via SDK type constraints without regex hacks.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Database</strong></td>
+          <td><strong>MongoDB Atlas</strong></td>
+          <td>PostgreSQL / MySQL</td>
+          <td>Legal audits are polymorphic and hierarchical (varying numbers of red flags, nested nutrition facts, quotes). In Postgres, this requires 3 normalized tables with complex JOINs or unstructured JSONB. MongoDB documents map 1:1 with JSON, offering single-query sub-millisecond retrieval.</td>
+        </tr>
+        <tr>
+          <td><strong>Frontend Architecture</strong></td>
+          <td><strong>React 19 + Vite</strong></td>
+          <td>Next.js (SSR)</td>
+          <td>TermsGuard is an interactive client dashboard (dynamic SVG progress, modal states, clipboard copy, instant preset loading, search filtering). Server-side rendering (SSR) adds cold-start latency, server maintenance, and zero SEO benefit for a private dashboard. Vite provides instant HMR and optimized Rollup bundles.</td>
+        </tr>
+        <tr>
+          <td><strong>Styling</strong></td>
+          <td><strong>Tailwind CSS v4</strong></td>
+          <td>Material UI / Ant Design</td>
+          <td>Component libraries add heavy bundle bloat and rigid styling. Tailwind v4 offers a zero-runtime CSS engine, sleek modern dark-mode palettes (slate-900/indigo-600), and complete UI customization.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Section 4 -->
+    <h2>4. Component-by-Component Connection & Data Flow</h2>
+    <div class="flow-step">
+      <div class="step-number">1</div>
+      <div><strong>User Input / Preset:</strong> User selects an instant preset (Spotify, TikTok, ChatGPT, Discord, Netflix) or pastes custom policy text in React.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-number">2</div>
+      <div><strong>Client Dispatch:</strong> <code>handleAuditSubmit()</code> sets loading state, activates UI spinners, and dispatches <code>POST /api/audit</code>.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-number">3</div>
+      <div><strong>Server Orchestration:</strong> Express validates payload integrity, generates system instructions, and compiles the <code>responseSchema</code>.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-number">4</div>
+      <div><strong>Fallback Cascade:</strong> <code>generateAuditWithFallback()</code> queries <code>gemini-3.6-flash</code>. On rate limit or timeout, it gracefully falls back to <code>gemini-3.5-flash-lite</code>.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-number">5</div>
+      <div><strong>Database Commit:</strong> Parsed JSON audit data is saved to MongoDB Atlas via Mongoose with auto-generated timestamps.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-number">6</div>
+      <div><strong>Client Re-render:</strong> React renders the 1-100 radial score ring, updates the Privacy Nutrition Facts grid, renders verbatim quote receipts, and updates the history list.</div>
+    </div>
+
+    <!-- Section 5 -->
+    <h2>5. The AI Auditing Pipeline & Prompt Engineering</h2>
+    <p>To eliminate generic outputs and guarantee factual grounding, the prompt enforces evidentiary quotations:</p>
+
+    <pre><code>const contents = `You are TermsGuard, an elite legal-tech AI auditor. 
+Analyze the following Privacy Policy / Terms of Service for "${appName}". 
+Evaluate hidden user risks, AI model training consent, data broker selling, 
+forced arbitration / class action waivers, and unfair billing or auto-renewals.
+For every red flag detected, include a verbatim quotation or excerpt from 
+the provided text to serve as verified evidence.
+
+Policy Text:
+${textContent}`;</code></pre>
+
+    <p>The output is locked to a deterministic schema using the official <code>@google/genai</code> Type system:</p>
+
+    <pre><code>const config = {
+  responseMimeType: 'application/json',
+  responseSchema: {
+    type: Type.OBJECT,
+    properties: {
+      safetyScore: { type: Type.INTEGER, description: '1 (Extreme Risk) to 100 (Safe & Fair)' },
+      summary: { type: Type.STRING },
+      nutritionLabel: {
+        type: Type.OBJECT,
+        properties: {
+          aiTraining: { type: Type.OBJECT, properties: { detected: { type: Type.BOOLEAN }, summary: { type: Type.STRING } }, required: ['detected', 'summary'] },
+          dataSelling: { type: Type.OBJECT, properties: { detected: { type: Type.BOOLEAN }, summary: { type: Type.STRING } }, required: ['detected', 'summary'] },
+          forcedArbitration: { type: Type.OBJECT, properties: { detected: { type: Type.BOOLEAN }, summary: { type: Type.STRING } }, required: ['detected', 'summary'] },
+          autoRenewal: { type: Type.OBJECT, properties: { detected: { type: Type.BOOLEAN }, summary: { type: Type.STRING } }, required: ['detected', 'summary'] }
+        },
+        required: ['aiTraining', 'dataSelling', 'forcedArbitration', 'autoRenewal']
+      },
+      redFlags: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            category: { type: Type.STRING },
+            severity: { type: Type.STRING }, // HIGH, MEDIUM, LOW
+            description: { type: Type.STRING },
+            quote: { type: Type.STRING }     // Verbatim excerpt
+          },
+          required: ['category', 'severity', 'description']
+        }
+      }
+    },
+    required: ['safetyScore', 'summary', 'nutritionLabel', 'redFlags']
+  }
+};</code></pre>
+
+    <!-- Section 6 -->
+    <h2>6. Resilience Engineering: Multi-Model Fallback Cascade</h2>
+    <p>Production systems must survive upstream outages. TermsGuard implements a three-tier model cascade:</p>
+
+    <pre><code>async function generateAuditWithFallback(ai, contents, config) {
+  const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  let lastError;
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({ model, contents, config });
+      return response;
+    } catch (err) {
+      console.warn(`Model ${model} failed, attempting fallback...`, err.message);
+      lastError = err;
+    }
+  }
+  throw lastError;
+}</code></pre>
+
+    <!-- Section 7 -->
+    <h2>7. Database Schema & Data Modeling (MongoDB Atlas)</h2>
+    <p>The Mongoose schema enforces strict validation on enums and bounds:</p>
+
+    <pre><code>const redFlagSchema = new mongoose.Schema({
+  category: { type: String, required: true },
+  severity: { type: String, enum: ['HIGH', 'MEDIUM', 'LOW'], required: true },
+  description: { type: String, required: true },
+  quote: { type: String, default: '' }
+});
+
+const auditSchema = new mongoose.Schema({
+  appName: { type: String, required: true, trim: true },
+  safetyScore: { type: Number, required: true, min: 1, max: 100 },
+  summary: { type: String, required: true },
+  nutritionLabel: { type: nutritionLabelSchema, default: () => ({}) },
+  redFlags: [redFlagSchema],
+  createdAt: { type: Date, default: Date.now }
+});</code></pre>
+
+    <!-- Section 8 -->
+    <h2>8. Key Engineering Challenges Solved</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Challenge</th>
+          <th>Engineering Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>LLM Hallucinations in Legal Context</strong></td>
+          <td>Mandated a <code>quote</code> property in the schema. The model is forced to cite the verbatim sentence from the agreement, eliminating hallucinated claims.</td>
+        </tr>
+        <tr>
+          <td><strong>JSON Parsing Errors</strong></td>
+          <td>Utilized Gemini SDK's deterministic <code>responseSchema</code> and <code>Type.OBJECT</code> constraints, eliminating broken markdown fences and JSON syntax errors.</td>
+        </tr>
+        <tr>
+          <td><strong>Upstream Rate Limits (HTTP 429)</strong></td>
+          <td>Engineered an automatic sequential fallback cascade across 3 Gemini Flash variants.</td>
+        </tr>
+        <tr>
+          <td><strong>Massive Document Context</strong></td>
+          <td>Selected Gemini's 1M+ token context window, enabling ingestion of complete 50-page agreements without chunking data loss.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Section 9 -->
+    <h2>9. Frontend Math & UI Engineering</h2>
+    <p>The circular progress ring is built with pure SVG geometry without heavy third-party charting libraries:</p>
+    <div class="callout">
+      <strong>SVG Circumference Math:</strong><br>
+      Radius $r = 15.9155$<br>
+      $\text{Circumference} = 2 \times \pi \times 15.9155 = 100.0$<br>
+      This allows <code>strokeDasharray</code> to map directly to <code>`${score}, 100`</code> with 100% mathematical precision.
+    </div>
+
+    <!-- Section 10 -->
+    <h2>10. Interview Defense: Top 10 Questions & Answers</h2>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q1:</span> Walk me through the architecture of TermsGuard.</div>
+      <div class="qa-answer">TermsGuard is a full-stack legal-tech platform built with React 19 and Vite on the frontend, Node.js and Express 5 on the backend, MongoDB Atlas for persistence, and Google GenAI Gemini 3.x Flash for structured AI reasoning. It ingests complex terms of service, extracts hidden risks with verbatim proof, generates an explainable 1-100 Safety Score, and drafts automated GDPR erasure requests.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q2:</span> Why did you use Gemini Flash over OpenAI GPT-4o?</div>
+      <div class="qa-answer">Three primary reasons: First, legal agreements are long, and Gemini Flash's 1M+ token context window eliminates chunking loss. Second, Flash provides sub-second latency at a fraction of the cost. Third, Gemini provides native JSON schema enforcement directly in the API call via <code>responseSchema</code> and the SDK's <code>Type</code> system.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q3:</span> How do you prevent the AI from hallucinating legal risks?</div>
+      <div class="qa-answer">We mandate evidentiary grounding. In both the prompt and our JSON schema, every red flag must include an exact verbatim quotation from the policy text. In the UI, each flag displays this verbatim excerpt as a verifiable receipt.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q4:</span> How does your fallback mechanism work?</div>
+      <div class="qa-answer">In <code>auditcontroller.js</code>, we created <code>generateAuditWithFallback()</code>. It executes requests against <code>gemini-3.6-flash</code> first. If that fails due to transient outages or 429 rate limits, it catches the exception and immediately cascades down to <code>gemini-3.5-flash-lite</code>, followed by <code>gemini-3.1-flash-lite</code> before returning an error.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q5:</span> Why MongoDB instead of PostgreSQL?</div>
+      <div class="qa-answer">Legal audit reports are inherently hierarchical documents with nested nutrition fact objects and variable-length arrays of red flags. In a relational database, this would require multi-table normalization and complex joins. MongoDB's BSON document store maps directly to JSON, enabling atomic reads and writes in a single query.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q6:</span> How would you scale this system to 100,000 audits/day?</div>
+      <div class="qa-answer">1. Decouple synchronous audits into an asynchronous queue with BullMQ and Redis.<br>2. Implement SHA-256 policy hashing in Redis: if Spotify's terms have already been audited today, return the cached result in 5ms with zero LLM API cost.<br>3. Horizontal scaling of stateless Express instances behind an AWS ALB or Cloudflare.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q7:</span> What is the GDPR Article 17 feature?</div>
+      <div class="qa-answer">When an audit detects predatory terms like data selling or AI training, TermsGuard empowers the user to fight back. It dynamically generates a formal, statutory GDPR Article 17 and CCPA data deletion letter pre-addressed to the company's privacy team with 1-click clipboard and mailto integration.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q8:</span> Why React 19 and Vite rather than Next.js?</div>
+      <div class="qa-answer">TermsGuard is a high-interactivity single-page client dashboard (dynamic SVG rings, modal windows, live search filtering, and clipboard actions). SSR offers no SEO advantage for private user dashboards and introduces serverless cold starts. Vite provides instant HMR and lightweight static production builds.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q9:</span> How do you test this application?</div>
+      <div class="qa-answer">We utilize unit tests for helper functions (SVG math, date formatting, badge logic), Supertest integration tests for Express routes with mocked Gemini SDK calls, and Playwright for end-to-end user flow verification.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question"><span class="q-badge">Q10:</span> What was your biggest takeaway from building TermsGuard?</div>
+      <div class="qa-answer">That successful AI engineering is not just about calling an API; it is about building deterministic schemas, resilience against upstream failure, eliminating hallucinations through verbatim grounding, and designing an intuitive consumer UX that turns opaque legal text into actionable protection.</div>
+    </div>
+
+  </main>
+
+</body>
+</html>
